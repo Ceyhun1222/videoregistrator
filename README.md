@@ -34,15 +34,27 @@ npm start
 
 На `localhost` браузер разрешает доступ к камере без HTTPS. На компьютере обе камеры могут оказаться одним устройством — это нормально.
 
-## Подключение к Telegram
+## Подключение к Telegram (как у SIMA Pay)
+
+- **Сайт (прод):** https://ceyhun1222.github.io/videoregistrator/
+- **Бот:** [@SIMApaydemo_bot](https://t.me/SIMApaydemo_bot) — кнопка меню «Видеорегистратор» открывает приложение.
+- **Хостинг:** GitHub Pages репозитория `Ceyhun1222/videoregistrator`, ветка `main`, корень. Любой пуш в `main` автоматически пересобирает сайт (~1 мин).
+- **Деплой:** `bash scripts/deploy-miniapp.sh "что изменилось"` — коммитит изменения и пушит в `main` через токен из `~/.ssh/simapay_github_token` (или `GITHUB_TOKEN`).
+
+### Свой бот
 
 1. Создайте бота у [@BotFather](https://t.me/BotFather): `/newbot`.
-2. Разместите папку проекта на HTTPS-хостинге (камера в Mini App работает только по HTTPS):
-   - **GitHub Pages / Cloudflare Pages / Netlify / Vercel** — статикой (тогда сохранение идёт через системный лист «Поделиться» / выбор файла / загрузку);
-   - либо свой сервер с `server.mjs` за HTTPS-прокси (Caddy, Nginx, `cloudflared tunnel --url http://localhost:5173`) — тогда дополнительно работает нативный `Telegram.WebApp.downloadFile` (Bot API 8.0+): файл скачивается в «Загрузки»/«Файлы» Telegram.
-3. В BotFather: `/mybots` → ваш бот → **Bot Settings → Menu Button → Configure menu button** (или `/setmenubutton`) → укажите HTTPS-адрес приложения.
-   Для теста также подойдёт ссылка вида `https://t.me/<bot>?startapp=...` или кнопка web_app в меню.
-4. Откройте Mini App из чата с ботом. При первом запуске Telegram запросит доступ к камере (и микрофону, если включён).
+2. Создайте Mini App: `/newapp` → выберите бота → название → иконку → **URL прода** `https://ceyhun1222.github.io/videoregistrator/` → short name.
+   Либо проще: `/setmenubutton` → бот → вставьте URL прода — приложение откроется кнопкой меню бота.
+3. Откройте Mini App из чата с ботом. При первом запуске Telegram запросит доступ к камере (и микрофону, если включён).
+
+Кнопку меню можно поставить и через Bot API без BotFather:
+
+```bash
+curl -s "https://api.telegram.org/bot<TOKEN>/setChatMenuButton" \
+  -H "Content-Type: application/json" \
+  -d '{"menu_button":{"type":"web_app","text":"Видеорегистратор","web_app":{"url":"https://ceyhun1222.github.io/videoregistrator/"}}}'
+```
 
 ### Локальная проверка «как в Telegram»
 
