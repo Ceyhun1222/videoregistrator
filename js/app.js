@@ -250,13 +250,26 @@ function renderFrame() {
 }
 
 let rafId = 0;
+let fallbackTimer = 0;
+let lastRender = 0;
+
+function renderTick() {
+  const now = performance.now();
+  if (now - lastRender < 30) return;
+  lastRender = now;
+  renderFrame();
+}
+
 function startRenderLoop() {
-  if (rafId) return;
+  if (rafId || fallbackTimer) return;
   const loop = () => {
-    renderFrame();
+    renderTick();
     rafId = requestAnimationFrame(loop);
   };
   rafId = requestAnimationFrame(loop);
+  // Фолбэк на случай, когда WebView приостанавливает requestAnimationFrame
+  // (свёрнутое приложение, throttling): кадры всё равно попадают в запись.
+  fallbackTimer = setInterval(renderTick, 33);
 }
 
 async function openCamera(facing) {
